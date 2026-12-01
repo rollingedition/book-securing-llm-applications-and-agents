@@ -30,7 +30,7 @@ attrs==26.1.0
     # via
     #   jsonschema
     #   referencing
-bm25s==0.3.16
+bm25s==0.3.17
     # via -r requirements.in
 cffi==2.1.1
     # via cryptography
