@@ -128,6 +128,8 @@ The defences did refuse calls on the benign tasks. The argument policy refused {
 
 In production the cost is what the measure cannot see. A tool list goes stale when a task gains a step, and an argument rule written for last quarter's requests refuses this quarter's legitimate ones. Each change to a list or a rule is a review. A wrong rule stops a task, and the log shows why. An approval step puts a person's time into every side effect, and an approver who says yes to most requests is a gate in name only.
 
+None of this moves the control out of the harness: the gate that checks each call stays the control, whatever the prompt says. Separately, [SudoBench](https://arxiv.org/abs/2611.35886), a 2026 benchmark from Siu et al. that is published with its code, reports that when the prompt carried a source label on each tool result and a list of the user's capabilities, the ten models it tested refused far more of the unauthorized requests, and still left more than a third of the authorized requests undone. That is a benchmark's report, not something this book ran: the book's assistant prompt carries neither a source label nor the user's capabilities, and no measurement here depends on either.
+
 ### The decisions this chapter made {#the-decisions}
 
 - The harness writes each task's tool list from the request, and the model never writes it.
