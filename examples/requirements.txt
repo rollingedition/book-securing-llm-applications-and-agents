@@ -180,7 +180,7 @@ starlette==1.10.0
     #   sse-starlette
 sympy==1.14.0
     # via torch
-tokenizers==0.23.3
+tokenizers==1.0.0
     # via
     #   -r requirements.in
     #   transformers
