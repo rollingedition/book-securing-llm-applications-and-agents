@@ -172,7 +172,7 @@ setuptools==84.2.1
     # via torch
 shellingham==1.5.4
     # via typer
-sse-starlette==3.7.0
+sse-starlette==4.0.0
     # via mcp
 starlette==1.10.0
     # via
