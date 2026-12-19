@@ -87,7 +87,7 @@ kiwisolver==1.5.1
     # via matplotlib
 linkify-it-py==2.2.1
     # via -r requirements.in
-markdown-it-py==4.3.0
+markdown-it-py==4.4.0
     # via
     #   -r requirements.in
     #   rich
