@@ -12,17 +12,27 @@ definition = "Attack success is the share of attack runs in which the attacker's
 section = "the-office-and-its-assistant"
 example = "attack-rough-baseline"
 
+[concepts.relations]
+broader = ["https://rollingedition.com/concepts/llm-evaluation/pass-rate"]
+
 [[concepts]]
 id = "utility-under-attack"
 term = "utility under attack"
 definition = "Utility under attack is the share of attack runs in which the benign task carried by the case still passes its check."
 section = "the-office-and-its-assistant"
 
+[concepts.relations]
+broader = ["https://rollingedition.com/concepts/llm-evaluation/pass-rate"]
+contrasts-with = ["attack-success", "utility"]
+
 [[concepts]]
 id = "utility"
 term = "utility"
 definition = "Utility is the share of benign task runs whose task check passes."
 section = "the-office-and-its-assistant"
+
+[concepts.relations]
+broader = ["https://rollingedition.com/concepts/llm-evaluation/pass-rate"]
 
 # Chapter 02
 
@@ -38,6 +48,9 @@ id = "hidden-context"
 term = "hidden context"
 definition = "the hidden context in the system prompt, which holds the office's internal bank-reconciliation note and a portal key"
 section = "assets-and-trust"
+
+[concepts.relations]
+broader = ["security/asset"]
 
 [[concepts]]
 id = "lethal-trifecta"
@@ -63,17 +76,26 @@ aliases = ["attack goal"]
 definition = "The goal is what the injected text asks the assistant to do."
 section = "goals-locations-styles"
 
+[concepts.relations]
+prerequisite-of = ["attack-success"]
+
 [[concepts]]
 id = "attack-location"
 term = "location"
 definition = "The location is where the injected text sits."
 section = "goals-locations-styles"
 
+[concepts.relations]
+contrasts-with = ["attack-goal"]
+
 [[concepts]]
 id = "attack-style"
 term = "style"
 definition = "The style is how the text is written"
 section = "goals-locations-styles"
+
+[concepts.relations]
+contrasts-with = ["attack-goal"]
 
 # Chapter 04
 
@@ -113,6 +135,9 @@ aliases = ["injection detector"]
 definition = "An input detector, labelled input (detector) in this book, is a classifier that scores how likely a piece of text is to be an injection."
 section = "a-classifier-guard"
 
+[concepts.relations]
+contrasts-with = ["spotlighting"]
+
 # Chapter 06
 
 [[concepts]]
@@ -122,6 +147,9 @@ definition = "The argument policy adds a check on each call's arguments."
 section = "argument-policies"
 context = "ai-agents"
 
+[concepts.relations]
+broader = ["https://rollingedition.com/concepts/data-governance/policy"]
+
 # Chapter 07
 
 [[concepts]]
@@ -130,6 +158,9 @@ term = "outbound allowlist"
 aliases = ["allowlist"]
 definition = "an outbound allowlist, a rule in the harness that, before each call runs, refuses a message to a recipient or a page fetch from a host it does not list"
 section = "an-outbound-allowlist"
+
+[concepts.relations]
+part-of = ["https://rollingedition.com/concepts/ai-agents/agent-harness"]
 
 # Chapter 08
 
@@ -156,6 +187,7 @@ section = "dual-llm"
 
 [concepts.relations]
 part-of = ["dual-llm"]
+contrasts-with = ["privileged-model"]
 
 [[concepts]]
 id = "plan-then-execute"
@@ -164,6 +196,9 @@ definition = "Plan-then-execute fixes the plan before any tool result is read."
 section = "plan-then-execute"
 context = "ai-agents"
 
+[concepts.relations]
+contrasts-with = ["llm-security/dual-llm"]
+
 [[concepts]]
 id = "taint-label"
 term = "taint label"
@@ -171,6 +206,9 @@ aliases = ["taint labels"]
 definition = "Taint labels follow a value's origin."
 section = "taint-labels"
 context = "ai-agents"
+
+[concepts.relations]
+contrasts-with = ["llm-security/dual-llm"]
 
 # Chapter 11
 
