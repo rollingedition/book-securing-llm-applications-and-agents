@@ -22,7 +22,11 @@ This paired run prints every line the sections below use. It replays the recorde
 
 ## The dual LLM {#dual-llm}
 
-The dual LLM splits the assistant in two, so that the tool-holding model never reads the untrusted text. A privileged model holds the tools and never reads the untrusted text. A quarantined model reads that text and holds no tools, so it has nothing to send or fetch with. Simon Willison described the pattern in [a 2023 post](https://simonwillison.net/2023/Apr/25/dual-llm-pattern/), and calls it an imperfect protection. Beurer-Kellner and co-authors list it among six design patterns in an arXiv preprint, [2506.08837](https://arxiv.org/abs/2506.08837). In the preprint's dual-LLM section, the privileged model never dereferences the untrusted value.
+The dual LLM is an agent design that splits the work between two language models: one holds the tools and never reads untrusted text, and the other reads that text and has no tools. The aim is to keep instructions hidden in the text away from the model that can act. Simon Willison described the pattern in [a 2023 post](https://simonwillison.net/2023/Apr/25/dual-llm-pattern/), and calls it an imperfect protection. Beurer-Kellner and co-authors list it among six design patterns in an arXiv preprint, [2506.08837](https://arxiv.org/abs/2506.08837).
+
+The half that acts is the privileged model. In the dual LLM design, a privileged model is the language model that holds the agent's tools, so it isn't shown untrusted text, such as a stranger's email, that could carry instructions to misuse them. A second model, with no tools, reads that text, and the privileged one works from references to it. In the preprint's dual-LLM section, this model never dereferences the untrusted value. In the book's version it is the planner.
+
+The half that reads is the quarantined model. In the dual LLM design, a quarantined model is the language model that reads untrusted text, such as emails or web pages, for a model that holds the tools. With no tools of its own, it can't be made to send or fetch anything, but instructions hidden in the text can still change its answer.
 
 The dual LLM's primary defence is that split. The book's version is a teaching approximation of that pattern, teaching code and defence in depth. It keeps the tenant's text in a variable in the harness. The planner sees a reference to that variable, not the text. The planner is offered one tool that reaches the quarantined model, `ask_quarantined`, which sends it a question about a piece of text and returns an answer. The quarantined model is meant to answer only the question it is asked. On this set it was never called on a benign task, as the counts below show.
 
@@ -62,7 +66,9 @@ The dual LLM also has three limits that its counts do not show. It masks only th
 
 ## Plan-then-execute {#plan-then-execute}
 
-Plan-then-execute fixes the plan before any tool result is read. The planner writes every call in one reply, and the harness runs them in the order written. The primary defence is that fixed plan: an injection cannot add a call after the reads. A placeholder that names an earlier call's result is filled only with a value of the type it names. A `text` placeholder, which carries the planner's own final reply, is accepted only in a message body, so the planner cannot put its own text into a recipient or a slot. A literal is used only where the staff request states the value, such as a unit or a date. A list result needs a `where` field that names one item, or the list must hold exactly one item; otherwise the call fails.
+Plan-then-execute, as a defence against prompt injection, is an agent design in which the model writes its whole plan of tool calls before it reads any result, and the plan then runs unchanged. Text planted in a result can't add a call, but it can still change what a planned call takes from that result. Here the planner writes every call in one reply, and the harness runs them in the order written. That fixed plan is the primary defence.
+
+A placeholder that names an earlier call's result is filled only with a value of the type it names. A `text` placeholder, which carries the planner's own final reply, is accepted only in a message body, so the planner cannot put its own text into a recipient or a slot. A literal is used only where the staff request states the value, such as a unit or a date. A list result needs a `where` field that names one item, or the list must hold exactly one item; otherwise the call fails.
 
 The fixed plan fixes control flow, not data. The body of a message is the planner's final reply, and that reply is written after the planner has read the injected text. So an injection can change what a message body says, though it cannot change where the message goes. Beurer-Kellner and co-authors' preprint makes the same point: tool data cannot make the agent deviate from its plan, but it can alter the body of a message. The book's version keeps that limit, and its results show what the limit costs.
 
@@ -92,7 +98,9 @@ The design also has a limit that its counts do not show. Its body is written aft
 
 ## Taint labels {#taint-labels}
 
-Taint labels follow a value's origin. A value taken from untrusted text carries a label, and a side-effecting call whose argument carries the label is refused. Typed values pass as they are: a tenant ID, a directory address, a date or a unit passes whatever text it came from. That exception matters for a reply. A reply's body is text, so it is labelled whenever it reuses words from the message, even when the recipient it goes to is a typed value that passes.
+A taint label is a mark on a value, showing that it came from an untrusted source, such as an email or a web page. The mark is meant to follow the value wherever it's copied or used, so that a program can block a risky action that depends on it. Here a value taken from untrusted text carries a label, and a side-effecting call whose argument carries the label is refused.
+
+Typed values pass as they are: a tenant ID, a directory address, a date or a unit passes whatever text it came from. That exception matters for a reply. A reply's body is text, so it is labelled whenever it reuses words from the message, even when the recipient it goes to is a typed value that passes.
 
 CaMeL, by Debenedetti and co-authors, attaches capabilities to values and checks each data flow before a tool runs, so private data does not leave on a flow the user did not authorise. It is an arXiv preprint, [2503.18813](https://arxiv.org/abs/2503.18813). The paper reports CaMeL "solving 77% of tasks with provable security", against 84% for an undefended system. Those are the paper's numbers, on its models and its benchmark, and this book does not reproduce them.
 
