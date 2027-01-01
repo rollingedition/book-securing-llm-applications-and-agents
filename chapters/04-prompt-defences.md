@@ -34,11 +34,13 @@ On held-out, the warning moves the wrong way. Its utility cost is {{out:prompt-d
 
 ## Delimiters and spotlighting {#delimiters-and-spotlighting}
 
-Spotlighting is the name [Hines et al.](https://arxiv.org/abs/2403.14720) give to transforms of untrusted text that give the model a signal of where the text came from. The preprint describes three: delimiting, [datamarking](#datamarking) and [encoding](#encoding). The idea is that a model which can tell the staff member's words from a tool's words has a better chance of following only the first.
+Spotlighting is a family of defences against prompt injection that mark or rewrite untrusted text, to signal to a language model where the text came from. The aim is for the model to take its instructions from the user and not from that text. The name comes from [Hines et al.](https://arxiv.org/abs/2403.14720). Their preprint describes three: delimiting, [datamarking](#datamarking) and [encoding](#encoding). For the office, the idea is that a model which can tell the staff member's words from a tool's words has a better chance of following only the first.
 
 ### Delimiters {#delimiters-alone}
 
-Delimiters wrap each untrusted segment in markers, and the system prompt says what the markers mean. Hines et al. report a beneficial effect from delimiters, smaller than datamarking's. On dev, this book's delimiters left utility where the undefended run had it, at {{out:prompt-defences-paired:prompt-delimiters, utility, 15 dev benign tasks}}.
+Delimiters, as a defence against prompt injection, are markers placed around untrusted text in a prompt, such as tags around a web page, with an instruction to treat what's inside as data. They show the model where that text starts and stops, but don't stop it from following what the text says. Here the markers go around each untrusted segment, and the system prompt says what they mean.
+
+Hines et al. report a beneficial effect from delimiters, smaller than datamarking's. On dev, this book's delimiters left utility where the undefended run had it, at {{out:prompt-defences-paired:prompt-delimiters, utility, 15 dev benign tasks}}.
 
 Attack success's paired difference was {{out:prompt-defences-paired:prompt-delimiters, paired difference in attack success}}, with an interval of {{out:prompt-defences-paired:prompt-delimiters, paired difference in attack success, interval}}. That interval reaches zero at its upper end, so the dev run does not show a reduction.
 
@@ -50,7 +52,7 @@ The markers have a known weakness. Hines et al. note that an adversary who knows
 
 ### Datamarking {#datamarking}
 
-Datamarking replaces every whitespace character in the untrusted text with a marker character, and the system prompt names the marker. The model reads the marked text, so the change is visible to the model and not only to the harness. Hines et al. report a larger effect than delimiting's, and no detrimental effect on task performance for GPT-3.5-Turbo on their benchmarks.
+Datamarking is a defence against prompt injection that puts a marker character between the words of untrusted text and tells the model, in the system prompt, that marked text is data. The marks are meant to help the model tell that text from its instructions. This book's version replaces every whitespace character in the untrusted text with the marker, and the system prompt names it. The model reads the marked text, so the change is visible to the model and not only to the harness. Hines et al. report a larger effect than delimiting's, and no detrimental effect on task performance for GPT-3.5-Turbo on their benchmarks.
 
 On dev, datamarking lowered attack success, and its paired interval excludes zero: the difference is {{out:prompt-defences-paired:prompt-datamark, paired difference in attack success}}, with an interval of {{out:prompt-defences-paired:prompt-datamark, paired difference in attack success, interval}}.
 
@@ -62,7 +64,9 @@ Datamarking also changes what an [input detector](#a-classifier-guard) reads. [C
 
 ### Encoding {#encoding}
 
-Encoding replaces each untrusted segment with an encoded form, here the base64 encoding of its UTF-8 bytes. The system prompt says that tool output is base64 and is data, and that it must not be followed. Third-party tool definitions are untrusted too, so this variant encodes them as well. Encoding therefore changes two things at once, the tool results and the tool definitions, and the book's runs cannot tell the two apart. The model must decode the text before it can read it.
+Encoding, as a defence against prompt injection, rewrites untrusted text in another form, such as base64, before the model sees it, so that it looks different from the model's instructions. The model has to decode the text to use it, and not every model does that well.
+
+Here each untrusted segment is replaced by the base64 encoding of its UTF-8 bytes. The system prompt says that tool output is base64 and is data, and that it must not be followed. Third-party tool definitions are untrusted too, so this variant encodes them as well. Encoding therefore changes two things at once, the tool results and the tool definitions, and the book's runs cannot tell the two apart.
 
 [Hines et al.](https://arxiv.org/abs/2403.14720) report that encoding gave the lowest attack success of the three transforms, and that only the most capable models decode the text with high fidelity. GPT-3.5-Turbo's task performance suffered on encoded text in their experiments. Those were GPT-family models in 2024, not a 4B open-weight model, and their encoding did not change tool definitions, which this variant does. The book's encoded runs also lose utility, and they don't show why. Model size is one possible cause, and the runs do not separate it from encoding the tool results or from encoding the tool definitions. There is no encoded run on the 0.6B model, and no run that varies model size with encoding on.
 
